@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>íê·¸ë£¨ ì¬ê±´ê´ë¦¬</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,'Malgun Gothic',sans-serif;background:#f5f5f5;color:#333}
+.header{background:#1a5c2e;color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center}
+.header h1{font-size:18px;font-weight:600}
+.main{display:flex;gap:16px;padding:16px;max-width:1200px;margin:0 auto}
+.col-left{flex:1;min-width:0}
+.col-right{width:340px;flex-shrink:0}
+.card{background:#fff;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.1);margin-bottom:16px;overflow:hidden}
+.card-title{font-size:15px;font-weight:600;padding:14px 16px 10px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+.card-body{padding:14px 16px}
+/* Tabs */
+.tabs{display:flex;gap:4px;margin-bottom:12px}
+.tab{padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px;border:1px solid #ddd;background:#fff}
+.tab.active{background:#1a5c2e;color:#fff;border-color:#1a5c2e}
+/* Calendar */
+.cal-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.cal-nav button{background:none;border:1px solid #ccc;border-radius:6px;padding:4px 12px;cursor:pointer;font-size:14px}
+.cal-nav span{font-weight:600;font-size:15px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;text-align:center}
+.cal-hd{font-size:12px;color:#888;padding:6px 0}
+.cal-day{padding:8px 4px;font-size:13px;min-height:60px;border:1px solid #f0f0f0;border-radius:4px;cursor:pointer;position:relative}
+.cal-day:hover{background:#f0f8f0}
+.cal-day.today{background:#e8f5e9;font-weight:700}
+.cal-day.other{color:#ccc}
+.cal-dot{width:5px;height:5px;border-radius:50%;display:inline-block;margin:1px}
+.cal-dot.red{background:#e53935}
+.cal-dot.blue{background:#1e88e5}
+.cal-dot.green{background:#43a047}
+/* Todo */
+.todo-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #f0f0f0}
+.todo-item:last-child{border-bottom:none}
+.todo-item input[type=checkbox]{margin-top:3px;width:18px;height:18px;accent-color:#1a5c2e}
+.todo-text{flex:1;font-size:14px;line-height:1.5}
+.todo-text.done{text-decoration:line-through;color:#aaa}
+.todo-label{font-size:11px;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.todo-label.them{background:#fff3e0;color:#e65100}
+.todo-label.us{background:#e3f2fd;color:#1565c0}
+.todo-date{font-size:11px;color:#999;margin-top:2px}
+/* Input */
+.input-area textarea{width:100%;height:120px;border:1px solid #ddd;border-radius:8px;padding:10px;font-size:13px;resize:vertical;font-family:inherit}
+.input-area textarea:focus{outline:none;border-color:#1a5c2e}
+.btn{padding:8px 20px;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:500}
+.btn-primary{background:#1a5c2e;color:#fff}
+.btn-primary:hover{background:#154a25}
+.btn-row{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+/* Badge */
+.badge{background:#e53935;color:#fff;font-size:11px;padding:1px 7px;border-radius:10px;margin-left:8px}
+/* Responsive */
+@media(max-width:768px){.main{flex-direction:column}.col-right{width:100%}}
+</style>
+</head>
+<body>
+<div class="header">
+<h1>íê·¸ë£¨ ì¬ê±´ê´ë¦¬</h1>
+<span style="font-size:13px" id="today"></span>
+</div>
+<div class="main">
+<div class="col-left">
+<!-- Calendar -->
+<div class="card">
+<div class="card-title">ìºë¦°ë</div>
+<div class="card-body">
+<div class="cal-nav">
+<button onclick="moveMonth(-1)">&lt;</button>
+<span id="calTitle"></span>
+<button onclick="moveMonth(1)">&gt;</button>
+</div>
+<div class="cal-grid" id="calGrid"></div>
+</div>
+</div>
+<!-- KakaoTalk Input -->
+<div class="card">
+<div class="card-title">Û¹´ì¹´ì¤í¡ ìë ¥</div>
+<div class="card-body input-area">
+<textarea id="kakaoInput" placeholder="ì¹´ì¹´ì¤í¡ ìëí ëª©ë¡ì ì¬ê¸°ì ë¶ì¬ë£ì¼ì¸ì..."></textarea>
+<div class="btn-row">
+<button class="btn btn-primary" onclick="parseKakao()">ì¶ê°íê¸°</button>
+</div>
+</div>
+</div>
+</div>
+<div class="col-right">
+<!-- Todo -->
+<div class="card">
+<div class="card-title">í  ì¼ ì²´í¬ <span class="badge" id="todoCount">0</span></div>
+<div class="card-body">
+<div class="tabs">
+<div class="tab active" onclick="setTodoTab('all',this)">ì ì²´</div>
+<div class="tab" onclick="setTodoTab('them',this)">ë°©ì§ì íì¥</div>
+<div class="tab" onclick="setTodoTab('us',this)">ì°ë¦¬ìª½</div>
+</div>
+<div id="todoList"></div>
+<div style="margin-top:12px">
+<input type="text" id="newTodo" placeholder="ì í  ì¼ ìë ¥..." style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:6px;font-size:13px" onkeydown="if(event.key==='Enter')addTodo()">
+</div>
+</div>
+</div>
+<!-- Upcoming -->
+<div class="card">
+<div class="card-title">ë¤ê°ì¤ë ì¼ì </div>
+<div class="card-body" id="upcoming">
+<div style="color:#999;font-size:13px;text-align:center;padding:20px 0">ì¼ì ì´ ììµëë¤</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+// === State ===
+var calY, calM;
+var todos = JSON.parse(localStorage.getItem('hg_todos')||'[]');
+var events = JSON.parse(localStorage.getItem('hg_events')||'[]');
+var todoFilter = 'all';
+
+// === Calendar ===
+function initCal(){var n=new Date();calY=n.getFullYear();calM=n.getMonth();renderCal()}
+function moveMonth(d){calM+=d;if(calM<0){calM=11;calY--}if(calM>11){calM=0;calY++}renderCal()}
+function renderCal(){
+  document.getElementById('calTitle').textContent=calY+'ë '+(calM+1)+'ì';
+  var g=document.getElementById('calGrid');
+  var h='';
+  ['ì¼','ì','í','ì','ëª©','ê¸','í '].forEach(function(d){h+='<div class="cal-hd">'+d+'</div>'});
+  var first=new Date(calY,calM,1);var startDay=first.getDay();
+  var last=new Date(calY,calM+1,0).getDate();
+  var prevLast=new Date(calY,calM,0).getDate();
+  var today=new Date();
+  var tY=today.getFullYear(),tM=today.getMonth(),tD=today.getDate();
+  for(var i=startDay-1;i>=0;i--){h+='<div class="cal-day other">'+(prevLast-i)+'</div>'}
+  for(var d=1;d<=last;d++){
+    var cls='cal-day';
+    if(calY===tY&&calM===tM&&d===tD)cls+=' today';
+    var dots='';
+    events.forEach(function(ev){
+      var ed=new Date(ev.date);
+      if(ed.getFullYear()===calY&&ed.getMonth()===calM&&ed.getDate()===d){
+        dots+='<span class="cal-dot '+(ev.type==='them'?'red':ev.type==='us'?'blue':'green')+'"></span>';
+      }
+    });
+    h+='<div class="'+cls+'">'+d+(dots?'<br>'+dots:'')+'</div>';
+  }
+  var totalCells=startDay+last;var rem=totalCells%7?7-totalCells%7:0;
+  for(var i=1;i<=rem;i++){h+='<div class="cal-day other">'+i+'</div>'}
+  g.innerHTML=h;
+}
+
+// === Todo ===
+function saveTodos(){localStorage.setItem('hg_todos',JSON.stringify(todos))}
+function saveEvents(){localStorage.setItem('hg_events',JSON.stringify(events))}
+function renderTodos(){
+  var list=document.getElementById('todoList');
+  var filtered=todoFilter==='all'?todos:todos.filter(function(t){return t.who===todoFilter});
+  document.getElementById('todoCount').textContent=todos.filter(function(t){return !t.done}).length;
+  if(!filtered.length){list.innerHTML='<div style="color:#999;font-size:13px;text-align:center;padding:20px 0">í  ì¼ì´ ììµëë¤</div>';return}
+  var h='';
+  filtered.forEach(function(t,i){
+    var idx=todos.indexOf(t);
+    h+='<div class="todo-item">';
+    h+='<input type="checkbox" '+(t.done?'checked':'')+' onchange="toggleTodo('+idx+')">';
+    h+='<div style="flex:1"><div class="todo-text'+(t.done?' done':'')+'">'+esc(t.text)+'</div>';
+    if(t.date)h+='<div class="todo-date">'+t.date+'</div>';
+    h+='</div>';
+    h+='<span class="todo-label '+(t.who==='them'?'them':'us')+'">'+(t.who==='them'?'ë°©íì¥':'ì°ë¦¬ìª½')+'</span>';
+    h+='</div>';
+  });
+  list.innerHTML=h;
+}
+function toggleTodo(i){todos[i].done=!todos[i].done;saveTodos();renderTodos()}
+function setTodoTab(f,el){
+  todoFilter=f;
+  document.querySelectorAll('.tabs .tab').forEach(function(t){t.classList.remove('active')});
+  el.classList.add('active');
+  renderTodos();
+}
+function addTodo(){
+  var inp=document.getElementById('newTodo');
+  var text=inp.value.trim();if(!text)return;
+  todos.push({text:text,who:'us',done:false,date:''});
+  inp.value='';saveTodos();renderTodos();
+}
+
+// === KakaoTalk Parse ===
+function parseKakao(){
+  var text=document.getElementById('kakaoInput').value.trim();
+  if(!text){alert('ë´ì©ì ë¶ì¬ë£ì´ ì£¼ì¸ì');return}
+  var lines=text.split('\n').filter(function(l){return l.trim()});
+  var added=0;
+  lines.forEach(function(line){
+    line=line.trim();if(!line||line.length<2)return;
+    var who='them';
+    if(line.indexOf('ì°ë¦¬')===0||line.indexOf('ë¹ì¬')===0){who='us';line=line.replace(/^(ì°ë¦¬|ë¹ì¬)[:\s]*/,'')}
+    else{line=line.replace(/^(ë°©íì¥|ë°©ì§ì)[:\s]*/,'')}
+    var dateMatch=line.match(/(\d{4}[.\-\/]\d{1,2}[.\-\/]\d{1,2})/);
+    var date='';
+    if(dateMatch){
+      date=dateMatch[1].replace(/[\/\-]/g,'.');
+      line=line.replace(dateMatch[0],'').trim();
+    }
+    if(line){
+      todos.push({text:line,who:who,done:false,date:date});
+      if(date)events.push({date:date,type:who,text:line});
+      added++;
+    }
+  });
+  if(added){
+    saveTodos();saveEvents();renderTodos();renderCal();renderUpcoming();
+    document.getElementById('kakaoInput').value='';
+    alert(added+'ê±´ ì¶ê°ëììµëë¤');
+  }else{alert('íì± ê°ë¥í ë´ì©ì´ ììµëë¤')}
+}
+
+// === Upcoming ===
+function renderUpcoming(){
+  var el=document.getElementById('upcoming');
+  var now=new Date();now.setHours(0,0,0,0);
+  var upcoming=events.filter(function(e){return new Date(e.date)>=now}).sort(function(a,b){return new Date(a.date)-new Date(b.date)}).slice(0,5);
+  if(!upcoming.length){el.innerHTML='<div style="color:#999;font-size:13px;text-align:center;padding:20px 0">ì¼ì ì´ ììµëë¤</div>';return}
+  var h='';
+  upcoming.forEach(function(e){
+    h+='<div style="padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:13px">';
+    h+='<span style="color:#666">'+esc(e.date)+'</span> ';
+    h+='<span class="todo-label '+(e.type==='them'?'them':'us')+'">'+(e.type==='them'?'ë°©íì¥':'ì°ë¦¬ìª½')+'</span> ';
+    h+=esc(e.text);
+    h+='</div>';
+  });
+  el.innerHTML=h;
+}
+
+// === Util ===
+function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+// === Init ===
+var now=new Date();
+document.getElementById('today').textContent=now.getFullYear()+'.'+(now.getMonth()+1)+'.'+now.getDate()+' ('+['ì¼','ì','í','ì','ëª©','ê¸','í '][now.getDay()]+')';
+initCal();
+renderTodos();
+renderUpcoming();
+</script>
+</body>
+</html>
